@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>初級メニュー｜10分 筋トレタイマー</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4f0;--surface:#fff;--surface-alt:#edecea;--text:#1a1a1a;--text-m:#6b6966;--text-h:#9c9894;--accent:#2d8a56;--accent-glow:rgba(45,138,86,.12);--border:rgba(0,0,0,.08);--r:16px;--rs:10px;--upper-bg:#FAECE7;--upper:#993C1D;--lower-bg:#E1F5EE;--lower:#0F6E56;--core-bg:#FAEEDA;--core:#854F0B}
+@media(prefers-color-scheme:dark){:root{--bg:#141312;--surface:#1e1d1b;--surface-alt:#2a2826;--text:#ece9e4;--text-m:#a09c96;--text-h:#6b6966;--accent:#4aba78;--accent-glow:rgba(74,186,120,.15);--border:rgba(255,255,255,.08);--upper-bg:rgba(216,90,48,.15);--upper:#F0997B;--lower-bg:rgba(29,158,117,.15);--lower:#5DCAA5;--core-bg:rgba(186,117,23,.15);--core:#FAC775}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP','Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100dvh}
+.app{max-width:520px;margin:0 auto;padding:1rem 1rem 3rem}
+.hdr{text-align:center;padding:2rem 0 1rem}
+.hdr h1{font-size:1.4rem;font-weight:700;letter-spacing:-.02em}
+.hdr .badge{display:inline-block;font-size:.72rem;font-weight:500;padding:3px 12px;border-radius:20px;background:var(--accent-glow);color:var(--accent);margin-top:6px}
+.hdr p{font-size:.82rem;color:var(--text-m);margin-top:4px}
+.timer-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.75rem 1.5rem;text-align:center;margin-bottom:1.25rem;position:relative;overflow:hidden}
+.timer-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0));transition:transform .4s}
+.t-status{font-size:.82rem;font-weight:500;color:var(--text-m);margin-bottom:4px}
+.t-display{font-family:'Inter',monospace;font-size:4rem;font-weight:700;letter-spacing:-.04em;line-height:1.1;transition:color .25s}
+.t-display.rest{color:var(--text-h)}.t-display.done{color:var(--accent)}
+.t-ex{font-size:.9rem;color:var(--text-m);margin-top:6px;min-height:1.4em}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--surface-alt);border:1.5px solid var(--border);transition:all .3s}
+.dot.cur{background:var(--accent);border-color:var(--accent);transform:scale(1.3)}.dot.done{background:var(--accent);border-color:var(--accent);opacity:.5}
+.ctrls{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:12px 28px;border:none;border-radius:var(--rs);font-family:inherit;font-size:.9rem;font-weight:500;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.96)}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{filter:brightness(1.08)}
+.btn-s{background:var(--surface-alt);color:var(--text)}.btn-s:hover{filter:brightness(.96)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.snd{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 0;background:none;border:none;font-family:inherit;font-size:.78rem;color:var(--text-h);cursor:pointer;padding:6px 12px;border-radius:var(--rs)}
+.snd:hover{color:var(--text-m);background:var(--surface-alt)}
+.prog{width:100%;height:4px;background:var(--border);border-radius:2px;margin-top:10px}
+.prog-fill{height:4px;background:var(--accent);border-radius:2px;transition:width .4s}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.15rem;margin-bottom:10px;transition:border-color .25s,box-shadow .25s}
+.ex-card.active{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.ex-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ex-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0}
+.ex-name{font-size:.95rem;font-weight:700}
+.ex-sub{font-size:.75rem;color:var(--text-m);margin-top:1px}
+.ex-tag{display:inline-block;font-size:.68rem;font-weight:500;padding:2px 8px;border-radius:20px;margin-right:4px;margin-top:4px}
+.steps{list-style:none;margin:8px 0 0;padding:0}
+.steps li{font-size:.82rem;line-height:1.7;padding:3px 0 3px 22px;position:relative}
+.steps li::before{content:'';position:absolute;left:6px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--border);border:1px solid var(--text-h)}
+.sec-title{font-size:.8rem;font-weight:500;color:var(--text-m);margin:1.25rem 0 .5rem;padding-bottom:4px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.sec-dot{width:8px;height:8px;border-radius:50%}
+.foot{text-align:center;padding:2rem 0 1rem;font-size:.72rem;color:var(--text-h)}
+@media(max-width:480px){.t-display{font-size:3.2rem}.app{padding:.75rem .75rem 2rem}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+<h1>10分 筋トレタイマー</h1>
+<span class="badge">初級｜1ヶ月目</span>
+<p>6種目 × 40秒 + 20秒休憩 = 約10分</p>
+</div>
+<div class="timer-card" id="tc">
+<p class="t-status" id="st">準備OK</p>
+<div class="t-display" id="tm">0:40</div>
+<p class="t-ex" id="tex">スタートを押してください</p>
+<div class="dots" id="dots"></div>
+<div class="prog"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+<div class="ctrls">
+<button class="btn btn-p" id="bs"><svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>スタート</button>
+<button class="btn btn-s" id="br"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24"/></svg>リセット</button>
+</div>
+<button class="snd" id="snd"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8.5v7a4.47 4.47 0 002.5-3.5zM14 3.23v2.06a6.5 6.5 0 010 13.42v2.06A8.5 8.5 0 0014 3.23z"/></svg>音声ON</button>
+</div>
+<div id="cards"></div>
+<div class="foot">初級メニュー ・ 自重のみ ・ 器具不要<br>1ヶ月後に中級メニューへステップアップ</div>
+</div>
+<script>
+const EX=[
+{name:"プッシュアップ",area:"upper",desc:"胸・肩・三頭筋をバランスよく鍛える",steps:["手を肩幅より少し広めに床につく","体を一直線に保ち、肘を曲げて胸を床に近づける","胸が拳ひとつ分まで下がったら押して戻る","きつければ膝をついてOK"]},
+{name:"リバースプッシュアップ",area:"upper",desc:"椅子を使って二の腕の裏側を引き締め",steps:["椅子に背を向けて手をかけ、指先を前に向ける","お尻を浮かせ、脚を前に伸ばす","肘を90度まで曲げてお尻を下ろす","腕の力で押し上げて戻る"]},
+{name:"スクワット",area:"lower",desc:"下半身全体を鍛える基本中の基本",steps:["足を肩幅に開き、つま先をやや外側に向ける","お尻を後ろに引くように腰を下ろす","太ももが床と平行になるまで下げる","かかとで押して立ち上がる"]},
+{name:"ランジ",area:"lower",desc:"前後に脚を開いてお尻と太ももを刺激",steps:["まっすぐ立ち、片足を大きく前に踏み出す","後ろの膝が床すれすれまで腰を落とす","前の膝が90度、つま先より前に出ないように","前足で蹴って戻り、反対の脚へ"]},
+{name:"プランク",area:"core",desc:"体幹を固めて全身の安定性を鍛える",steps:["うつ伏せから前腕と爪先で体を支える","頭からかかとまで一直線をキープ","お尻が上がったり下がったりしないよう意識","呼吸を止めず、自然に続ける"]},
+{name:"バイシクルクランチ",area:"core",desc:"自転車こぎの動きでお腹全体に効く",steps:["仰向けに寝て、両手を頭の後ろに軽く添える","両脚を浮かせ、膝を90度に曲げる","右肘と左膝を近づけ、右脚を伸ばす","反対側も同様にリズムよく交互に繰り返す"]},
+];
+const W=40,R=20,TOTAL=EX.length;const TOTAL_SEC=TOTAL*(W+R);
+const areaLabel={upper:"上半身",lower:"下半身",core:"体幹"};
+const areaBg={upper:"var(--upper-bg)",lower:"var(--lower-bg)",core:"var(--core-bg)"};
+const areaC={upper:"var(--upper)",lower:"var(--lower)",core:"var(--core)"};
+
+const dotsEl=document.getElementById("dots");
+for(let i=0;i<TOTAL;i++){const d=document.createElement("div");d.className="dot";d.id="d"+i;dotsEl.appendChild(d);}
+
+const cardsEl=document.getElementById("cards");
+let lastArea="";
+EX.forEach((e,i)=>{
+if(e.area!==lastArea){lastArea=e.area;const s=document.createElement("div");s.className="sec-title";s.innerHTML=`<span class="sec-dot" style="background:${areaC[e.area]}"></span>${areaLabel[e.area]}`;cardsEl.appendChild(s);}
+const d=document.createElement("div");d.className="ex-card";d.id="c"+i;
+const st=e.steps.map(s=>`<li>${s}</li>`).join("");
+d.innerHTML=`<div class="ex-h"><div class="ex-num" style="background:${areaBg[e.area]};color:${areaC[e.area]}">${i+1}</div><div><div class="ex-name">${e.name}</div><div class="ex-sub">${e.desc}</div><span class="ex-tag" style="background:${areaBg[e.area]};color:${areaC[e.area]}">${areaLabel[e.area]}</span></div></div><ul class="steps">${st}</ul>`;
+cardsEl.appendChild(d);
+});
+
+let iv=null,run=false,seg=0,isW=true,tl=W,te=0,sndOn=true,first=true;
+const tm=document.getElementById("tm"),st=document.getElementById("st"),tex=document.getElementById("tex"),bs=document.getElementById("bs"),br=document.getElementById("br"),tc=document.getElementById("tc"),pf=document.getElementById("pf"),snd=document.getElementById("snd");
+let ctx;function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();return ctx;}
+function beep(f,dur,n){if(!sndOn)return;const c=ac();for(let i=0;i<n;i++)setTimeout(()=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.3,c.currentTime);g.gain.exponentialRampToValueAtTime(.01,c.currentTime+dur);o.start(c.currentTime);o.stop(c.currentTime+dur);},i*250);}
+function say(t){if(!sndOn)return;const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u);}
+function goS(n){beep(880,.15,2);setTimeout(()=>say(n),500);}
+function goR(n){beep(440,.2,1);setTimeout(()=>say("休憩。次は、"+n),500);}
+function cd(){beep(660,.1,1);}
+function fin(){beep(880,.15,3);setTimeout(()=>say("おつかれさまでした！"),800);}
+
+snd.addEventListener("click",()=>{sndOn=!sndOn;snd.innerHTML=sndOn?'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8.5v7a4.47 4.47 0 002.5-3.5zM14 3.23v2.06a6.5 6.5 0 010 13.42v2.06A8.5 8.5 0 0014 3.23z"/></svg>音声ON':'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12A4.5 4.5 0 0014 8.5v2.09l2.4 2.4c.07-.31.1-.65.1-.99zM19 12a6.5 6.5 0 00-1-3.46V12l.94.94c.04-.31.06-.62.06-.94zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.46 8.46 0 003.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4l-1.88 1.88L12 7.76V4z"/></svg>音声OFF';if(sndOn&&ctx)ctx.resume();});
+
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function hl(i){document.querySelectorAll(".ex-card").forEach((c,j)=>{if(j===i){c.classList.add("active");c.scrollIntoView({behavior:"smooth",block:"nearest"});}else c.classList.remove("active");});}
+function ud(){for(let i=0;i<TOTAL;i++){const d=document.getElementById("d"+i);d.className="dot";if(i<seg)d.classList.add("done");else if(i===seg)d.classList.add("cur");}
+tm.textContent=fmt(tl);tc.style.setProperty("--progress",Math.min(1,te/TOTAL_SEC));pf.style.width=Math.min(100,Math.round(te/TOTAL_SEC*100))+"%";
+tm.className="t-display";
+if(isW){st.textContent=`種目 ${seg+1}/${TOTAL}`;tex.textContent=EX[seg].name;hl(seg);}
+else{st.textContent=`種目 ${seg+1}/${TOTAL} — 休憩`;const nx=seg+1<TOTAL?EX[seg+1].name:"完了";tex.textContent="次: "+nx;tm.classList.add("rest");hl(-1);}
+}
+function tick(){tl--;te++;
+if(tl===3&&isW)cd();if(tl===2&&isW)cd();if(tl===1&&isW)cd();
+if(tl<0){if(isW){isW=false;tl=R;const nx=seg+1<TOTAL?EX[seg+1].name:"完了";goR(nx);}
+else{seg++;isW=true;if(seg>=TOTAL){clearInterval(iv);run=false;st.textContent="完了！おつかれさまでした！";tex.textContent="10分間やりきりました";tm.textContent="0:00";tm.className="t-display done";bs.innerHTML='<svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>スタート';tc.style.setProperty("--progress",1);pf.style.width="100%";hl(-1);fin();return;}
+tl=W;goS(EX[seg].name);}}
+ud();}
+let counting=false;
+function startCountdown(){
+if(counting)return;counting=true;
+bs.disabled=true;bs.style.opacity=".5";
+let c=3;
+tm.textContent="0:0"+c;st.textContent="準備中…";tex.textContent=EX[0].name;hl(0);
+say("3");beep(660,.1,1);
+const ci=setInterval(()=>{c--;
+if(c>0){tm.textContent="0:0"+c;say(String(c));beep(660,.1,1);}
+else{clearInterval(ci);counting=false;bs.disabled=false;bs.style.opacity="1";
+first=false;run=true;tl=W;iv=setInterval(tick,1000);
+bs.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>一時停止';
+goS(EX[0].name);ud();}
+},1000);
+}
+bs.addEventListener("click",()=>{if(ctx)ctx.resume();else ac();
+if(!run&&!counting){if(first){startCountdown();}else{run=true;iv=setInterval(tick,1000);bs.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>一時停止';ud();}}
+else if(run){run=false;clearInterval(iv);bs.innerHTML='<svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>再開';}});
+br.addEventListener("click",()=>{clearInterval(iv);run=false;seg=0;isW=true;tl=W;te=0;first=true;speechSynthesis.cancel();bs.innerHTML='<svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>スタート';st.textContent="準備OK";tex.textContent="スタートを押してください";tm.textContent=fmt(W);tm.className="t-display";tc.style.setProperty("--progress",0);pf.style.width="0%";hl(-1);for(let i=0;i<TOTAL;i++)document.getElementById("d"+i).className="dot";});
+</script>
+</body>
+</html>
